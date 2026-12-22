@@ -39,12 +39,16 @@ Progress messages for downloading several S3 objects at once cannot be silenced.
 Like s3_get, S3 objects that have already been downloaded will not be re downloaded
 }
 \examples{
-\donttest{
-Sys.setenv("R_USER_DATA_DIR" = tempdir())
-the_files <- s3_get_files(c(
-    "s3://geomarker/testing_downloads/mtcars.rds",
-    "s3://geomarker/testing_downloads/mtcars.fst"
-))
-unlink(the_files$file_path)
-}
+# Simulate two previously downloaded objects in a temporary cache.
+cache <- tempfile()
+dir.create(file.path(cache, "example-bucket"), recursive = TRUE)
+saveRDS(mtcars, file.path(cache, "example-bucket", "cars.rds"))
+saveRDS(iris, file.path(cache, "example-bucket", "flowers.rds"))
+
+uris <- c("s3://example-bucket/cars.rds",
+          "s3://example-bucket/flowers.rds")
+files <- s3_get_files(uris, data_dir = cache, public = TRUE,
+                      confirm = FALSE)
+lapply(files$file_path, function(path) dim(readRDS(path)))
+unlink(cache, recursive = TRUE)
 }

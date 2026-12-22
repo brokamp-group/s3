@@ -2,5 +2,7 @@
 
 export(s3_get)
 export(s3_get_files)
+importFrom(httr,GET)
+importFrom(httr,HEAD)
 importFrom(prettyunits,pretty_bytes)
 importFrom(prettyunits,pretty_sec)
