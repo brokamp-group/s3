@@ -47,31 +47,17 @@ remotes::install_github("geomarker-io/s3")
 library(s3)
 ```
 
-Download a single file specified by its S3 URI with:
+Replace the example URIs below with public objects you can access. Use
+`public = TRUE` to download without using AWS credentials. For a runnable
+offline example, see `?s3_get` or `?s3_get_files`.
 
-```{r, echo = FALSE}
-Sys.unsetenv(c('AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY'))
-Sys.setenv("R_USER_DATA_DIR" = tempdir())
-```
+```{r, eval = FALSE}
+uri <- "s3://example-bucket/data/cars.rds"
+path <- s3_get(uri, public = TRUE)
 
-```{r}
-s3_get("s3://geomarker/testing_downloads/mtcars.rds")
-```
-
-If a file has already been downloaded, then it will not be re-downloaded:
-
-```{r}
-s3_get("s3://geomarker/testing_downloads/mtcars.rds")
-```
-
-Download multiple files with:
-
-```{r}
-s3_get_files(c(
-          "s3://geomarker/testing_downloads/mtcars.rds",
-          "s3://geomarker/testing_downloads/mtcars_again.rds"
-        ),
-	confirm = FALSE)
+# Reuse the cached file and download only the missing object.
+files <- s3_get_files(c(uri, "s3://example-bucket/data/flowers.rds"),
+                      public = TRUE)
 ```
 
 ### Private Files
@@ -90,7 +76,7 @@ It is highly recommended to setup your environment variables outside of your R s
 
 You can use the internal helper function to check if AWS key environment variables are set.
 
-```{r}
+```{r, eval = FALSE}
 s3:::check_for_aws_env_vars()
 ```
 
@@ -98,7 +84,7 @@ s3:::check_for_aws_env_vars()
 
 Files are saved within a directory structure matching that of the S3 URI. `s3_get` and `s3_get_files` both invisibly return the file path(s) of the downloaded files so that they can be further used to access the downloaded files. This makes it possible for different users with different operating systems and/or different project file structures and locations to utilize a downloaded S3 file without changing their source code:
 
-```{r}
-s3_get("s3://geomarker/testing_downloads/mtcars.rds") |>
+```{r, eval = FALSE}
+s3_get(uri, public = TRUE) |>
     readRDS()
 ```

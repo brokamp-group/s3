@@ -13,14 +13,18 @@
 #' @param data_dir root directory for downloaded files (defaults to `tools::R_user_dir("s3", "data")`)
 #' @return data.frame (or tibble) with s3_uris and corresponding file paths to downloaded files (invisibly)
 #' @examples
-#' \donttest{
-#' Sys.setenv("R_USER_DATA_DIR" = tempdir())
-#' the_files <- s3_get_files(c(
-#'     "s3://geomarker/testing_downloads/mtcars.rds",
-#'     "s3://geomarker/testing_downloads/mtcars.fst"
-#' ))
-#' unlink(the_files$file_path)
-#' }
+#' # Simulate two previously downloaded objects in a temporary cache.
+#' cache <- tempfile()
+#' dir.create(file.path(cache, "example-bucket"), recursive = TRUE)
+#' saveRDS(mtcars, file.path(cache, "example-bucket", "cars.rds"))
+#' saveRDS(iris, file.path(cache, "example-bucket", "flowers.rds"))
+#'
+#' uris <- c("s3://example-bucket/cars.rds",
+#'           "s3://example-bucket/flowers.rds")
+#' files <- s3_get_files(uris, data_dir = cache, public = TRUE,
+#'                       confirm = FALSE)
+#' lapply(files$file_path, function(path) dim(readRDS(path)))
+#' unlink(cache, recursive = TRUE)
 #' @export
 s3_get_files <-
   function(s3_uri,
@@ -36,7 +40,8 @@ s3_get_files <-
     dplyr::bind_rows() |>
     dplyr::mutate(exists_already = purrr::map_lgl(uri,
       s3_check_for_file_local,
-      quiet = TRUE
+      quiet = TRUE,
+      data_dir = data_dir
     ))
 
   out <-
@@ -70,7 +75,7 @@ s3_get_files <-
 
     files_size <- Reduce(f = `+`, x = lapply(need_to_download$uri, s3_file_size, region = region, public = public))
 
-    cli::cli_alert_info("{n_to_dl} file{?s} totaling {prettyunits::pretty_bytes(files_size)} will be downloaded to {tools::R_user_dir('s3', 'data')}")
+    cli::cli_alert_info("{n_to_dl} file{?s} totaling {prettyunits::pretty_bytes(files_size)} will be downloaded to {data_dir}")
     if (interactive() & confirm) ui_confirm()
 
     download_files_with_progress <- function(...) {

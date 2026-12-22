@@ -18,13 +18,16 @@
 #' @importFrom prettyunits pretty_bytes
 #' @importFrom prettyunits pretty_sec
 #' @examples
-#' \donttest{
-#' Sys.setenv("R_USER_DATA_DIR" = tempdir())
-#' the_file <- s3_get(s3_uri = "s3://geomarker/testing_downloads/mtcars.rds")
-#' s3_get("s3://geomarker/testing_downloads/mtcars.rds") |>
-#'     readRDS()
-#' unlink(the_file)
-#' }
+#' # A public object is downloaded only if it is missing from the cache.
+#' # Populate the cache locally so this example also works offline.
+#' cache <- tempfile()
+#' dir.create(file.path(cache, "example-bucket", "data"), recursive = TRUE)
+#' saveRDS(mtcars, file.path(cache, "example-bucket", "data", "cars.rds"))
+#'
+#' uri <- "s3://example-bucket/data/cars.rds"
+#' path <- s3_get(uri, data_dir = cache, public = TRUE)
+#' head(readRDS(path))
+#' unlink(cache, recursive = TRUE)
 #' @export
 s3_get <- function(s3_uri,
                    region = "us-east-2",
@@ -67,7 +70,7 @@ s3_get <- function(s3_uri,
     progress <- NULL
   }
 
-  gets <- httr::GET(
+  gets <- GET(
     url_get,
     httr::write_disk(dest_file, overwrite = TRUE),
     progress

@@ -41,7 +41,7 @@ s3_check_for_file_s3 <- function(s3_uri, region = "us-east-2", public = FALSE, d
   }
 
   s3_response <-
-    httr::HEAD(url_get) |>
+    HEAD(url_get) |>
     httr::status_code()
 
   if (s3_response == 200) return(invisible(TRUE))

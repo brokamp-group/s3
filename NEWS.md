@@ -1,14 +1,12 @@
 # s3 1.1.1
 
-## New Features
-
-- Added ability to specify alternative data download directory with `data_dir` argument.
-
-## Minor improvements and fixes
-
-- Added a `NEWS.md` file to track changes to the package.
-- Do not import the aws.signature and digest packages; instruct user to install them if using with private s3 files
+- Run the download examples offline using temporary caches.
+- Use the requested `data_dir` when checking for cached files and reporting
+  the download location in `s3_get_files()`.
+- Declare R 4.1.0 as the minimum version for the native pipe.
 
 # s3 1.1.0
 
-- Initial CRAN release
+- Initial CRAN release.
+- Allow an alternative download directory with the `data_dir` argument.
+- Require aws.signature and digest only when downloading private S3 files.
